@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>双船实验 · Two Ships</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#09111c;--panel:#101e2c;--text:#eff6fc;--dim:#acbed0;--line:#2b3d4f;--a:#6ae3dd;--b:#ffcc86;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;background:radial-gradient(ellipse at 80% 0,#102b3e 0,transparent 57%),var(--bg);color:var(--text);font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:9px;min-height:39px;padding:6px 14px;font-size:14px}
+button:hover:not(:disabled),select:hover:not(:disabled){background:#20364a;border-color:#586f85}
+button:disabled,select:disabled{opacity:.46;cursor:default}
+:is(button,input,textarea,select):focus-visible{outline:2px solid var(--a);outline-offset:3px}
+h1,h2,p{margin:0}
+button,select,svg{flex-shrink:0}
+[hidden]{display:none!important}
+.wrap{width:min(884px,calc(100% - 44px));margin:auto;padding:24px 0 32px}
+.row{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.logo{font-size:19px;letter-spacing:.04em;font-weight:650}
+.logo small{font:12px var(--mono);letter-spacing:.18em;color:var(--dim)}
+nav{margin:23px 0 11px}
+nav select{font-size:14px;width:min(320px,55%);text-overflow:ellipsis;background:var(--bg);border:0;padding-left:0;padding-right:4px}
+nav select:disabled{opacity:1}
+nav button{font-size:20px;line-height:1.1}
+small,.subtle{font-size:13px;color:var(--dim)}
+#progress{font:13px var(--mono);white-space:nowrap}
+main,dialog{border-radius:21px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:0 22px 72px #02070c45}
+.hero{position:relative;background:linear-gradient(100deg,#13283b,#133347);padding:26px 32px;isolation:isolate;overflow:hidden}
+.sky{position:absolute;z-index:-1;right:0;top:0;height:100%;width:47%;opacity:.9;pointer-events:none}
+.tag{font:600 12px var(--mono);color:var(--a);letter-spacing:.12em;display:flex;gap:10px;align-items:center}
+.tag:before{content:"";height:2px;width:19px;background:currentColor}
+h1{font-size:clamp(21px,3vw,29px);font-weight:620;letter-spacing:.01em;line-height:1.48;white-space:pre-wrap;margin-top:10px;max-width:78%;text-shadow:0 1px 8px #00182b}
+#details{display:grid;gap:8px;font-size:14px}
+#details:not(:empty){margin-top:14px}
+#details div{background:#081724bd;padding:9px 12px;border-radius:7px;white-space:pre-wrap}
+#details strong{color:var(--a);font-weight:550;margin-right:12px}
+.content{padding:23px 32px 27px}
+.rules{color:#d7e1eb;line-height:1.78}
+.rules small{display:block;margin-top:6px}
+.a{color:var(--a)}
+.b{color:var(--b)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.fields{margin-top:21px}
+label{display:block;font-size:14px;font-weight:550}
+.fields label{font-size:14px}
+.badge{font:700 14px var(--mono);margin-right:7px;border:1px solid currentColor;display:inline-grid;place-items:center;border-radius:50%;width:23px;height:23px}
+.fields input,textarea{display:block;border:1px solid var(--line);width:100%;border-radius:10px;background:#0a1723;padding:11px 13px;margin-top:8px;resize:vertical}
+.fields input{font:500 clamp(17px,3vw,29px)/1.28 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.fields input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.fields input[aria-invalid=true]{border-color:#ff9991}
+.track{position:relative;height:46px;margin-top:13px;display:grid;align-items:center}
+#rail{position:absolute;left:0;right:0;height:10px;border-radius:20px;background:#36495a;pointer-events:none}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:42px;margin:0;background:transparent;cursor:ew-resize;z-index:1;position:relative;touch-action:pan-y}
+input[type=range]:disabled{cursor:default}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border:5px solid white;background:#142636;border-radius:50%;box-shadow:0 1px 7px #0009}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:5px solid white;background:#142636;border-radius:50%;box-shadow:0 1px 7px #0009}
+.track.empty input:not(:focus-visible){opacity:0}
+.ends{font-size:12px;color:var(--dim);margin-top:-2px;gap:4px}
+.ends span{white-space:nowrap}
+.ends span:nth-child(2){white-space:normal;text-align:center}
+#warning{color:#ffaaa3;font-size:13px;text-align:center;margin-top:9px}
+.action{margin-top:21px;border-top:1px solid var(--line);padding-top:20px}
+.primary{background:var(--a);border-color:var(--a);color:#082127;font-size:15px;font-weight:650;min-height:44px;padding-inline:24px}
+.primary:hover:not(:disabled){background:#acfff5;border-color:#acfff5}
+.action small{max-width:62%}
+#result{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+#belief{display:block;font:600 32px/1.35 var(--mono);letter-spacing:-.05em;color:var(--a)}
+.rates{margin:12px 0 8px;gap:11px}
+.rates>div{border-radius:10px;background:#0a1723;padding:10px 13px}
+.rates output{display:block;font:18px/1.45 var(--mono)}
+footer{margin-top:19px;flex-wrap:wrap}
+footer small{max-width:65%}
+dialog{color:inherit;overflow:auto;max-height:90dvh;padding:24px;width:min(500px,93vw)}
+dialog::backdrop{background:#030910b5;backdrop-filter:blur(4px)}
+dialog h2{font-size:20px;margin-bottom:17px}
+dialog textarea{font-size:16px;line-height:1.55;color:var(--text)}
+dialog label{margin-bottom:12px}
+dialog .row{margin-top:18px;justify-content:flex-end;flex-wrap:wrap}
+#records{font:13px/1.6 var(--mono);margin-bottom:14px}
+#copyState{color:var(--a);margin-top:12px}
+@media(max-width:660px){
+.wrap{width:calc(100% - 24px);padding:13px 0 25px}
+header .row{gap:6px}
+header .logo{font-size:17px;gap:5px}
+header button,footer button{font-size:13px;padding:5px 10px}
+.logo small{display:none}
+nav{margin:12px 0 8px}
+nav .row{gap:6px}
+nav select{width:53%}
+nav button{padding:5px 12px}
+.hero,.content{padding:18px 16px}
+.sky{opacity:.48}
+h1{max-width:100%;font-size:21px;line-height:1.44;text-shadow:0 1px 3px #071923,0 0 15px #071923}
+main{border-radius:16px}
+.rules{font-size:14px;line-height:1.63}
+.grid{gap:9px}
+.fields{margin-top:16px}
+.fields label{font-size:12px}
+.fields input{padding:12px 6px;font-size:clamp(16px,4.6vw,23px)}
+.track{margin-top:8px}
+.action{margin-top:15px;padding-top:16px}
+.primary{padding-inline:15px}
+.rates>div{padding:9px}
+.rates output{font-size:15px}
+footer{margin-top:13px}
+small,.subtle{font-size:12px}
+}
+@media(max-width:514px){
+.rates{grid-template-columns:1fr}
+#belief{font-size:clamp(20px,5.9vw,28px);white-space:nowrap}
+#copyOne{font-size:12px;padding-inline:8px}
+}
+@media(max-width:350px){
+.fields input{letter-spacing:-.07em;padding-inline:3px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="row spread">
+<div class="logo row"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="12" stroke="#6ae3dd" stroke-width="2"/><ellipse cx="20" cy="20" rx="20" ry="6.2" transform="rotate(-36 20 20)" stroke="#6ae3dd" stroke-width="1.6"/><circle cx="33" cy="7" r="3.5" fill="#ffcc86"/></svg><span data-t="title"></span><small id="subtitle">TWO SHIPS</small></div>
+<div class="row"><button id="lang">English</button><button id="add" data-t="new"></button></div>
+</header>
+<nav class="row spread">
+<select id="pick"></select>
+<div class="row"><button id="prev">‹</button><span id="progress"></span><button id="next">›</button></div>
+</nav>
+<main>
+<section class="hero">
+<svg class="sky" viewBox="0 0 370 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<radialGradient id="planet" cx=".37" cy=".85" r=".86"><stop stop-color="#0b1b2c"/><stop offset=".76" stop-color="#102337"/><stop offset=".95" stop-color="#174b64"/><stop offset=".99" stop-color="#438e9c"/><stop offset="1" stop-color="#92e8ec"/></radialGradient>
+<linearGradient id="ring"><stop stop-color="#a3f8ed" stop-opacity="0"/><stop offset=".7" stop-color="#a3f8ed" stop-opacity=".6"/><stop offset="1" stop-color="#a3f8ed" stop-opacity=".1"/></linearGradient>
+</defs>
+<path stroke="#c9f7ff" opacity=".66" stroke-linecap="round" stroke-width="1.8" d="M110 31h0m82 8h0m-133 94h0m203-99h0m-82 117h0m117-77h0m-66 19h0m121-71h0m-208 88h0m-90-45h0m25 99h0m211-12h0"/>
+<ellipse cx="310" cy="130" rx="201" ry="74" fill="none" stroke="url(#ring)" transform="rotate(-25 310 130)"/>
+<circle cx="366" cy="219" r="137" fill="url(#planet)"/>
+<ellipse cx="310" cy="130" rx="190" ry="39" fill="none" stroke="url(#ring)" transform="rotate(-25 310 130)"/>
+<circle cx="225" cy="127" r="4.5" fill="#ffc889"/>
+<circle cx="302" cy="53" r="3" fill="#7cebe5"/>
+</svg>
+<div class="tag" id="tag"></div>
+<h1 id="question"></h1>
+<div id="details"></div>
+</section>
+<div class="content">
+<div class="rules"><span data-t="intro"></span> <strong class="a" data-t="true"></strong><strong class="b" data-t="false"></strong> <span data-t="goal"></span><small data-t="independent"></small></div>
+<div class="fields grid">
+<label class="a"><span class="badge">A</span><span data-t="a"></span><input id="a" type="text" inputmode="numeric" autocomplete="off" placeholder="—" aria-describedby="warning"></label>
+<label class="b"><span class="badge">B</span><span data-t="b"></span><input id="b" type="text" inputmode="numeric" autocomplete="off" placeholder="—" aria-describedby="warning"></label>
+</div>
+<div class="track empty" id="track"><div id="rail"></div><input type="range" min="0" max="1000000000" step="1" id="slider"></div>
+<div class="row spread ends"><span data-t="allB"></span><span id="hint"></span><span data-t="allA"></span></div>
+<p id="warning" role="alert" hidden></p>
+<div class="action row spread" id="submitArea"><small data-t="lock"></small><button class="primary" id="submit" disabled data-t="submit"></button></div>
+<section id="result" aria-live="polite" hidden>
+<div class="row spread"><div><small data-t="implied"></small><output id="belief"></output></div><button id="copyOne" data-t="copyOne"></button></div>
+<div class="grid rates">
+<div><small data-t="winA"></small><output id="sTrue" class="a"></output></div>
+<div><small data-t="winB"></small><output id="sFalse" class="b"></output></div>
+</div>
+<small data-t="caution"></small>
+<div class="row action spread"><small data-t="saved"></small><button class="primary" id="continue"></button></div>
+</section>
+</div>
+</main>
+<footer class="row spread"><small id="status"></small><button id="export" data-t="export" disabled></button></footer>
+</div>
+<dialog id="editor">
+<form id="create">
+<h2 data-t="newTitle"></h2>
+<label><span data-t="statement"></span><textarea id="statement" rows="3" required></textarea></label>
+<label><span data-t="given"></span><textarea id="given" rows="2"></textarea></label>
+<label><span data-t="resolution"></span><textarea id="resolution" rows="2"></textarea></label>
+<div class="row"><button type="button" id="cancel" data-t="cancel"></button><button type="submit" class="primary" data-t="save"></button></div>
+</form>
+</dialog>
+<dialog id="viewer">
+<h2 data-t="dataTitle"></h2>
+<textarea id="records" readonly rows="9" spellcheck="false" aria-label="JSONL"></textarea>
+<small data-t="dataHelp"></small>
+<p id="copyState" role="status"></p>
+<div class="row"><button id="close" data-t="close"></button><button id="download" data-t="download"></button><button id="copy" class="primary" data-t="copy"></button></div>
+</dialog>
+<script id="items" type="application/json">[]</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const N=1000000000;
+const labels={
+ title:['双船实验','Two Ships'],new:['＋ 添加命题','＋ Add'],
+ intro:['将十亿人分到两艘船。分配后，从全体中独立、等概率抽取两次，同一人可被抽中两次。','Split one billion people between two ships. Two names are then drawn independently and uniformly from everyone, with replacement.'],
+ true:['命题为真看 A 船，','If true, at least one draw from A saves everyone.'],
+ false:['为假看 B 船。',' If false, at least one draw from B saves everyone.'],
+ goal:['只要有一次抽中对应船上的人，十亿人就全部获救，否则全部死亡。请选择让全员获救机会最大的分法。','Otherwise everyone dies. Maximize the chance that everyone survives.'],
+ independent:['这是模拟实验。独立世界判定命题真假，你的选择不影响判定。','Simulation only. The claim is resolved in a separate world unaffected by your decision.'],
+ empty:['添加一个可以判定真假的命题，开始分配。','Add a true-or-false statement to begin.'],
+ a:['船人数 · 真','Ship · True'],b:['船人数 · 假','Ship · False'],
+ allA:['全给 A','All A'],allB:['全给 B','All B'],hint:['拖动滑块或输入人数','Drag or enter a count'],locked:['分配已锁定','Locked'],
+ lock:['确认后本题锁定。','This choice will be locked.'],submit:['确认分配','Confirm'],
+ error:['请输入 0 至 1,000,000,000 之间的整数。','Enter a whole number from 0 to 1,000,000,000.'],
+ implied:['押注隐含的置信度 · A / 十亿','Implied belief · A / 1 billion'],
+ copyOne:['复制本题','Copy entry'],winA:['若命题为真，全救概率','All saved if true'],winB:['若命题为假，全救概率','All saved if false'],
+ caution:['前提是你选择了自己认为全救机会最大的分法。以上数字不代表命题的客观发生率。','This interpretation assumes you maximized the chance of rescue. It does not establish the actual likelihood of the claim.'],
+ saved:['本题已记录','Entry recorded'],continue:['下一道未答题 →','Next open claim →'],export:['导出记录','Export'],
+ status:['已答','Done'],local:['仅保留在本页，刷新前请导出。','Page only. Export before reloading.'],
+ newTitle:['添加命题','Add a claim'],statement:['命题','Statement'],given:['前提（可选）','Assumption (optional)'],resolution:['判定标准（可选）','Resolution rule (optional)'],
+ givenLabel:['假设成立','Assume'],resolutionLabel:['判定标准','Resolution'],evidenceLabel:['已知信息','Evidence'],
+ cancel:['取消','Cancel'],save:['添加','Add'],dataTitle:['分配记录 · JSONL','Allocations · JSONL'],
+ dataHelp:['每行对应一道已确认的题。复制后可粘贴回对话。','One confirmed entry per line. Copy and paste into the chat.'],
+ close:['关闭','Close'],download:['下载','Download'],copy:['复制','Copy'],copied:['已复制','Copied'],
+ select:['已选中文本，请手动复制。','Text selected. Copy it manually.'],
+ pick:['选择命题','Select claim'],prev:['上一题','Previous claim'],next:['下一题','Next claim'],slider:['分配到 A 船的人数','Passenger count on A'],pending:['未分配','Unassigned'],claim:['命题','CLAIM']
+};
+let lang=0, current=0;
+const t=k=>labels[k][lang], fmt=n=>n.toLocaleString('en-US');
+const items=JSON.parse($('items').textContent).map(item=>({item,x:null,locked:false}));
+const active=()=>items[current], done=()=>items.filter(r=>r.locked);
+function pct(n,digits){
+ const s=n.toString().padStart(digits+1,'0');
+ const fraction=s.slice(-digits).replace(/0+$/,'');
+ return s.slice(0,-digits)+(fraction?'.'+fraction:'')+'%';
+}
+function draw(){
+ document.documentElement.lang=lang?'en':'zh-CN';
+ $('lang').textContent=lang?'中文':'English';
+ $('subtitle').hidden=!!lang;
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
+ for(const name of ['prev','next','pick','slider'])$(name).setAttribute('aria-label',t(name));
+ const r=active(), item=r?.item;
+ $('pick').replaceChildren(...items.map(({item,locked})=>new Option((locked?'✓ ':'')+item.id+' · '+item.statement,item.id)));
+ $('pick').selectedIndex=current;
+ $('pick').disabled=items.length<2;
+ $('prev').disabled=!current;
+ $('next').disabled=current>=items.length-1;
+ $('progress').textContent=(current+(r?1:0))+' / '+items.length;
+ $('tag').textContent=t('claim')+(item?'   '+item.id:'');
+ $('question').textContent=item?item.statement:t('empty');
+ $('details').replaceChildren();
+ for(const key of ['given','evidence','resolution']){
+  if(item?.[key]){
+   const d=document.createElement('div'), title=document.createElement('strong');
+   title.textContent=t(key+'Label'); d.append(title,item[key]); $('details').append(d);
+  }
+ }
+ for(const k of ['a','b','slider'])$(k).disabled=!r||r.locked;
+ $('submitArea').hidden=!!r?.locked;
+ $('result').hidden=!r?.locked;
+ if(r?.locked){
+  const x=BigInt(r.x), y=BigInt(N-r.x), total=BigInt(N)**2n;
+  $('belief').textContent=pct(x,7);
+  $('sTrue').textContent=pct(total-y*y,16);
+  $('sFalse').textContent=pct(total-x*x,16);
+  $('continue').textContent=done().length===items.length?t('new'):t('continue');
+ }
+ $('status').textContent=t('status')+' '+done().length+' / '+items.length+'  ·  '+t('local');
+ $('export').disabled=!done().length;
+ $('copyOne').textContent=t('copyOne');
+ $('warning').textContent=t('error');
+ update();
+}
+function update(editing='',invalid=false){
+ const x=active()?.x, empty=x==null;
+ if(editing!=='a')$('a').value=empty?'':fmt(x);
+ if(editing!=='b')$('b').value=empty?'':fmt(N-x);
+ for(const k of ['a','b'])$(k).setAttribute('aria-invalid',String(invalid&&editing===k));
+ $('warning').hidden=!invalid;
+ $('submit').disabled=empty||!!active()?.locked;
+ $('hint').textContent=t(active()?.locked?'locked':'hint');
+ $('slider').value=empty?N/2:x;
+ $('slider').setAttribute('aria-valuetext',empty?t('pending'):fmt(x));
+ $('track').classList.toggle('empty',empty);
+ const pos='calc('+((x||0)/N*100)+'% + '+(12-24*(x||0)/N)+'px)';
+ $('rail').style.background=empty?'':x===0?'var(--b)':x===N?'var(--a)':'linear-gradient(to right,var(--a) '+pos+',var(--b) '+pos+')';
+}
+function editable(){return active()&&!active().locked}
+for(const side of ['a','b']){
+ const field=$(side);
+ field.onfocus=()=>{if(editable()&&active().x!==null)field.value=String(side==='a'?active().x:N-active().x)};
+ field.oninput=()=>{
+  if(!editable())return;
+  const s=field.value.trim().normalize('NFKC');
+  const ok=/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s);
+  const n=Number(s.replace(/,/g,''));
+  active().x=ok&&n<=N?(side==='a'?n:N-n):null;
+  update(side,!!s&&active().x===null);
+ };
+ field.onblur=()=>{if(editable()&&active().x!==null)update()};
+}
+function slide(){
+ if(!editable())return;
+ active().x=Number($('slider').value);
+ update();
+}
+$('slider').oninput=slide;
+$('slider').onclick=slide;
+$('slider').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slide()}};
+function go(index){current=index;draw();window.scrollTo(0,0)}
+$('pick').onchange=()=>go($('pick').selectedIndex);
+$('prev').onclick=()=>go(current-1);
+$('next').onclick=()=>go(current+1);
+$('lang').onclick=()=>{lang=1-lang;draw()};
+$('submit').onclick=()=>{
+ if(!editable()||active().x===null)return;
+ active().locked=true;draw();$('result').scrollIntoView({block:'nearest'});
+};
+$('continue').onclick=()=>{
+ const next=items.findIndex((r,i)=>i>current&&!r.locked);
+ const open=next<0?items.findIndex(r=>!r.locked):next;
+ if(open<0)$('add').click();else go(open);
+};
+$('add').onclick=()=>{$('editor').showModal();$('statement').focus()};
+$('cancel').onclick=()=>$('editor').close();
+$('create').onsubmit=e=>{
+ e.preventDefault();
+ const statement=$('statement').value.trim();
+ if(!statement){$('statement').value='';$('statement').reportValidity();return}
+ let i=items.length+1;
+ while(items.some(r=>r.item.id==='Q'+i))i++;
+ const item={id:'Q'+i,statement};
+ for(const name of ['given','resolution'])if($(name).value.trim())item[name]=$(name).value.trim();
+ items.push({item,x:null,locked:false});
+ $('create').reset();$('editor').close();go(items.length-1);
+};
+const lines=rows=>rows.filter(r=>r.locked).map(r=>JSON.stringify({...r.item,ship_a:r.x})).join('\n');
+function showText(text){
+ $('records').value=text;$('copyState').textContent='';
+ if(!$('viewer').open)$('viewer').showModal();
+}
+async function copy(text,button){
+ try{
+  await navigator.clipboard.writeText(text);
+  if(button)$('copyOne').textContent=t('copied');else $('copyState').textContent=t('copied');
+ }catch{
+  showText(text);$('records').focus();$('records').select();$('copyState').textContent=t('select');
+ }
+}
+$('copyOne').onclick=()=>copy(lines([active()]),true);
+$('export').onclick=()=>showText(lines(done()));
+$('close').onclick=()=>$('viewer').close();
+$('copy').onclick=()=>copy($('records').value,false);
+$('download').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([$('records').value+'\n'],{type:'application/x-ndjson;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='two-ships.jsonl';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+draw();
+</script>
+</body>
+</html>

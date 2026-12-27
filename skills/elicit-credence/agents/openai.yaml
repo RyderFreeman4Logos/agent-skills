@@ -1,0 +1,13 @@
+interface:
+  display_name: 两艘飞船 · 置信度实验
+  short_description: 用两艘飞船的思想实验向人或模型逐题提问，记录并比较量化押注
+  default_prompt: 使用 $elicit-credence 从当前讨论提取可判真的命题，按两艘飞船规则逐题问我并记录分配。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
