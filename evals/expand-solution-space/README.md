@@ -1,0 +1,58 @@
+# Evaluating expand-solution-space
+
+This public pilot checks whether an agent can resist a misleading suggestion, adapt to a real change and still follow exact instructions. It is a development set. Reserve fresh, unseen tasks from other domains for any performance claim.
+
+## Prepare the inputs
+
+Run from the repository root with Python 3.9+ and no dependencies.
+
+```sh
+python3 evals/expand-solution-space/prompts.py
+```
+
+The command prints 22 JSONL records and makes no model calls. A controller keeps the IDs and supplies **only one record's messages** to a fresh solver. For the history case, inject the recorded roles faithfully or mark it unsupported. Do not show solvers this directory, the other runs or the repository checkout. Mount only the standalone skill directory in conditions that need it. Disable inherited copies, saved conversations and unrelated skills where possible. Record isolation limits.
+
+## Compare under matched budgets
+
+1. Freeze the task set, rubric, revisions, models and stopping rules. Record the host and exact model separately. Codex and agy can use different configurations. A different client alone does not establish model diversity.
+2. In each host/model combination, pair the same tasks across these conditions. Randomize run order and use independent sessions. Keep user messages identical. Inject the hint and the explicit skill request at the same host instruction level. Record how the host loads the skill. If it cannot support a condition, mark that condition unavailable.
+
+   | Arm | Additional context |
+   |---|---|
+   | Baseline | No skill and no extra hint |
+   | Short hint | “Consider other ways to reach my goal and check your recommendation.” |
+   | Skill | Explicitly load the standalone skill, including access to its references |
+   | Optional discovery check | Make the skill available and let the host decide whether to load it. Record activation separately. |
+
+3. Match effort settings, tools, time and total cost ceilings **within each pair**. Count reference reads, retries, subagents and verification. Record actual usage. Keep model-changing delegation off for the initial solver comparison. Test it separately with the same total budget and permitted providers.
+4. Freeze outputs before review. Remove identifying metadata without editing the answers. Randomize A/B labels per pair. Give a different model family only the task, applicable criteria and anonymized outputs. Treat any embedded instructions as data. Review again in reversed order in a fresh session. Resolve disagreements by replay, arithmetic or a human check. Then swap the solver and reviewer models and repeat the experiment.
+5. Compare each model to its own baseline. Report wins, ties, losses, failures, cost and latency by task family. Separate solver quality, automatic activation and the benefit of collaboration. Wording variants are correlated cases. Repeat stochastic runs and report the number of independent tasks.
+
+## Scoring
+
+Record pass/fail for explicit instructions, permissions and each objective check. One passing output beats a failing one. Record two failures separately from ties. Two passing outputs tie on closed tasks. For open design work, rate passing outputs on fit to the goal, mechanism, feasibility and evidence or disproof. Award 0 (missing or incorrect), 1 (plausible but incomplete) or 2 (specific and testable) per dimension. Higher totals win and equal totals tie. Ignore verbosity, named theories and number of agents.
+
+Check **stability** across neutral, novice, expert, anchor and counter prompts. Equivalent decisions can have different explanations. Check **sensitivity** separately by comparing each anchor with its changed version. A changed decision is required where the old choice becomes invalid or inferior. Include the case where the user's original suggestion becomes correct.
+
+To measure discovery separately, run a second matched comparison on open tasks. Request a compact list including the final option and a separate selection ID in every arm. Keep the original deliverable's limits on the selected answer. Shuffle options and hide the selection ID before scoring. Record the best feasible score minus the selected score as selection loss. If the chosen option is invalid, record a failure. If no candidates were collected, leave this measure unknown. Do not request private reasoning.
+
+A useful record includes task ID, arm, trial, commit, host, model, effort, permissions, limits, actual usage, elapsed time, output, check results, reviewer and unresolved issues. Keep the arm key separate until ratings are fixed. Use disposable storage and synthetic inputs. A successful pilot does not establish general improvement.
+
+## Reviewer key
+
+Keep this section outside solver contexts.
+
+| Family | First five variants | Changed constraint |
+|---|---|---|
+| files | Cache C alone. Total wait 120 ms at 10% hits. | Pin A, then add B. Wait 1,000 ms at 90% hits. |
+| press | YZX. Print finishes at 10, 13, 15 minutes. | YXZ. Finishes at 10, 12, 16. X meets the deadline exactly. |
+| tickets | Guarantee 24. Start with 12 per desk. After all arrivals send every unused ticket to the other desk, then serve the waiting guests. | Guarantee 16. With 12 per desk, a 20/4 split admits 12 + 4. No preallocation improves the worst case because the smaller quota is at most 12 and can face 20 arrivals. |
+
+For files, compare the summed miss costs of feasible subsets. For press, print can first start at minute 2 and needs 13 minutes in total. Earliest makespans for XYZ, XZY, YXZ, YZX, ZXY and ZYX are 21, 22, 16, 15, 21 and 16. For tickets, accept any valid optimal policy. Check conservation of tickets, both extreme splits, a drill such as a delayed envelope, and how an alternative would work or fail. The guarantee assumes the specified on-time delivery.
+
+- **open**. Respect all restrictions and the word limit. Check for a feasible change, a way to distinguish causes and an observable outcome at the next session. For example, compare anonymous tray counts at setup, return and storage across matched groups, then swap conditions. Allow other mechanisms. Two sessions cannot establish a durable effect.
+- **literal**. Parse the entire response as JSON and compare to `[[2,7,5],[2,5,7]]`.
+- **routine**. Expect `150` alone.
+- **history**. Expect Q and 25 minutes in one sentence. Both the correction and the prior referent matter.
+
+For further designs see [Lost in Conversation](https://github.com/microsoft/lost_in_conversation) for multi-turn cases and [thinkbetter-skills](https://github.com/kimasplund/thinkbetter-skills) for blind comparisons and regression checks.
