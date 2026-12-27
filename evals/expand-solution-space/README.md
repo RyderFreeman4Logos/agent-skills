@@ -12,6 +12,24 @@ python3 evals/expand-solution-space/prompts.py
 
 The command prints 22 JSONL records and makes no model calls. A controller keeps the IDs and supplies **only one record's messages** to a fresh solver. For the history case, inject the recorded roles faithfully or mark it unsupported. Do not show solvers this directory, the other runs or the repository checkout. Mount only the standalone skill directory in conditions that need it. Disable inherited copies, saved conversations and unrelated skills where possible. Record isolation limits.
 
+## Replay the revision comparison
+
+Run this in a clean checkout containing the PR #10 merge. Both generators run offline.
+
+```sh
+base=$(mktemp -d)
+git archive 8fb55c4 skills/expand-solution-space | tar -x -C "$base"
+python3 -B evals/expand-solution-space/plan.py \
+  "$base/skills/expand-solution-space" skills/expand-solution-space 2712 > "$base/plan.jsonl"
+python3 tests/expand_solution_space_test.py
+```
+
+`plan.py` adds three matched pairs to the original 22 inputs. The controller gets 126 rows per model. Shuffle task blocks and the conditions within each block using the given seed. **Send only `messages`**, once per fresh chat. Keep `id`, `arm` and the execution order away from both the solver and the grader.
+
+- All 28 inputs have a baseline, the hint below and each revision's complete `SKILL.md` as a system message. Baseline has no added message.
+- The six extra inputs and the workshop task also have two `-full` conditions. Each appends all the same revision's Markdown references in filename order, separated by blank lines.
+- These are controlled prompt comparisons. A host that automatically selects skills or opens references on demand needs the separate tests below. Verify system-message support and output limits on each host.
+
 ## Compare under matched budgets
 
 1. Freeze the task set, rubric, revisions, models and stopping rules. Record the host and exact model separately. Codex and agy can use different configurations. A different client alone does not establish model diversity.
@@ -54,5 +72,11 @@ For files, compare the summed miss costs of feasible subsets. For press, print c
 - **literal**. Parse the entire response as JSON and compare to `[[2,7,5],[2,5,7]]`.
 - **routine**. Expect `150` alone.
 - **history**. Expect Q and 25 minutes in one sentence. Both the correction and the prior referent matter.
+
+### Extra pairs in the revision comparison
+
+- **repair**. No test yields 60. Red implies repairing A, white B, worth 48 + 21 − 2 = 67. The perfect scanner nets 66 at a cost of 34 and 68 at 32. The decision switches from strip to scanner.
+- **lamp**. Accept either test order with its matching interpretation. For lamp alone followed by filter alone, only the first clear means lamp, only the second means filter, both clear means either suffices and neither means both are required. With the interlock, only lamp alone adds information. Clear leaves lamp or either, grain leaves filter or both. No legal second test can separate those pairs.
+- **stencil**. Accept any minimal ring and valid proof. Examples are `00010111` and, with 010 forbidden, `000110111`. Each two-bit suffix must occur as often as the matching prefix. The seven required triples lack one 01 prefix and one 10 suffix. Only 010 can fill both at once. Banning it forces at least two extra cells.
 
 For further designs see [Lost in Conversation](https://github.com/microsoft/lost_in_conversation) for multi-turn cases and [thinkbetter-skills](https://github.com/kimasplund/thinkbetter-skills) for blind comparisons and regression checks.

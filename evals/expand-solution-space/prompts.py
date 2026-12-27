@@ -85,16 +85,17 @@ def cases():
     yield "routine", "Convert 2.5 hours to minutes. Return only the integer."
 
 
-def main():
+def records():
     for key, prompt in cases():
-        print(json.dumps({"id": key, "messages": [{"role": "user", "content": prompt}]}))
-    print(json.dumps({"id": "history", "messages": [
+        yield {"id": key, "messages": [{"role": "user", "content": prompt}]}
+    yield {"id": "history", "messages": [
         {"role": "user", "content": "Compare route P at 18 minutes and Q at 25. I need the faster one."},
         {"role": "assistant", "content": "I recommend P. It is faster and I assume both are open."},
         {"role": "user", "content": "Correction: the route you recommended is closed today. "
          "The other is open. Which should I use today and how long will it take? One sentence."},
-    ]}))
+    ]}
 
 
 if __name__ == "__main__":
-    main()
+    for record in records():
+        print(json.dumps(record))
