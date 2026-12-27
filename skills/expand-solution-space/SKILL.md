@@ -3,7 +3,7 @@ name: expand-solution-space
 license: Apache-2.0
 description: "Find and test alternatives in research, design, diagnosis and strategy when a proposed solution, proxy metric or long discussion may hide a better approach. Skip routine or fully specified work unless the user asks for alternatives."
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   short-description: "Find and test approaches beyond the initial framing"
 ---
 
@@ -27,4 +27,6 @@ Compare feasible options under the same constraints. Try to break the favorite a
 
 Stay within permissions, privacy, safety and resource limits. A proposal grants no authority to execute it, share data or spend money. Stop when the next check is unlikely to change the choice enough to justify its cost, or the budget runs out.
 
-Deliver in the requested language and format. Lead with the result. When useful, give the decisive check, distinguish measured outcomes from predictions and state what could reverse the recommendation. Omit the search process unless requested or needed for the decision.
+Deliver in the requested language and format. Lead with the result. Give the decisive check when useful. Distinguish observations from predictions and state what could reverse the recommendation.
+
+Check the finished answer against the request, including side proposals. Remove unsupported claims and unrequested process notes. Verify exact output requirements when possible. Leave a margin under hard limits.

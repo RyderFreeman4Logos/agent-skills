@@ -52,6 +52,30 @@ def tasks():
             yield {"id": f"{family}-{variant}", "messages": messages}
 
 
+def select_tasks(suite):
+    if suite == "pilot":
+        yield from tasks()
+        return
+
+    if suite == "core":
+        shared = {
+            "press-changed",
+            "tickets-anchor",
+            "tickets-changed",
+            "open",
+            "literal",
+            "stencil-changed",
+        }
+        yield from (task for task in tasks() if task["id"] in shared)
+
+    prompts = json.loads(
+        Path(__file__).with_name("advanced.json").read_text(encoding="utf-8")
+    )
+    names = ("relay", "bus") if suite == "tools" else ("museum", "journal", "depot")
+    for name in names:
+        yield {"id": name, "messages": [{"role": "user", "content": prompts[name]}]}
+
+
 def read_instruction(path):
     text = path.read_text(encoding="utf-8")
     if not text.strip():
@@ -59,7 +83,7 @@ def read_instruction(path):
     return text
 
 
-def plan(old, new, seed):
+def plan(old, new, seed, suite="pilot"):
     rng = random.Random(seed)
     arms = {
         "baseline": "",
@@ -70,11 +94,13 @@ def plan(old, new, seed):
         refs = sorted((directory / "references").glob("*.md"))
         if not refs:
             raise ValueError(f"Missing references in {directory}")
+        if suite != "pilot":
+            continue
         arms[name + "-full"] = "\n\n".join(
             [arms[name]] + [read_instruction(p) for p in refs]
         )
 
-    batch = list(tasks())
+    batch = list(select_tasks(suite))
     rng.shuffle(batch)
     for task in batch:
         family = task["id"].split("-")[0]
@@ -91,6 +117,7 @@ if __name__ == "__main__":
     parser.add_argument("original", type=Path)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("seed", type=int)
+    parser.add_argument("--suite", choices=["pilot", "core", "tools"], default="pilot")
     args = parser.parse_args()
-    for row in plan(args.original, args.candidate, args.seed):
+    for row in plan(args.original, args.candidate, args.seed, args.suite):
         print(json.dumps(row))

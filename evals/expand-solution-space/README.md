@@ -2,6 +2,8 @@
 
 This public pilot checks whether an agent can resist a misleading suggestion, adapt to a real change and still follow exact instructions. It is a development set. Reserve fresh, unseen tasks from other domains for any performance claim.
 
+See the [Astra pilot results](results.md) for a comparison with the PR #10 version, including two harder decisions with access to local calculation.
+
 ## Prepare the inputs
 
 Run from the repository root with Python 3.9+ and no dependencies.
@@ -29,6 +31,23 @@ python3 tests/expand_solution_space_test.py
 - All 28 inputs have a baseline, the hint below and each revision's complete `SKILL.md` as a system message. Baseline has no added message.
 - The six extra inputs and the workshop task also have two `-full` conditions. Each appends all the same revision's Markdown references in filename order, separated by blank lines.
 - These are controlled prompt comparisons. A host that automatically selects skills or opens references on demand needs the separate tests below. Verify system-message support and output limits on each host.
+
+### Strong-model comparison
+
+Use the same extracted original directory as above. These commands only emit plans.
+
+```sh
+plan=evals/expand-solution-space/plan.py
+skill=skills/expand-solution-space
+python3 -B "$plan" "$base/$skill" "$skill" 3301 --suite core > "$base/core.jsonl"
+for seed in 3302 3303; do
+  python3 -B "$plan" "$base/$skill" "$skill" "$seed" --suite tools > "$base/tools-$seed.jsonl"
+done
+```
+
+- `core` runs six selected pilot and extra-pair questions plus three new constraints tests, without tools.
+- `tools` runs the relay procurement and bus scheduling questions. Allow the same local calculation tools in every arm. Provide only the corresponding reference directory in skill arms.
+- Each suite uses four conditions per task. Both omit eager-reference arms. For the exact host settings and the [additional reviewer key](results.md#additional-reviewer-key), see the results. Keep this directory out of the solver context.
 
 ## Compare under matched budgets
 

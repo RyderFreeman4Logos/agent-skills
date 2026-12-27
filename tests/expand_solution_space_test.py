@@ -33,6 +33,10 @@ def check_plan():
         raw = run("plan.py", old, SKILL, "2712")
         assert raw == run("plan.py", old, SKILL, "2712")
         assert raw != run("plan.py", old, SKILL, "2713")
+        suites = {
+            suite: run("plan.py", old, SKILL, "3301", "--suite", suite)
+            for suite in ("core", "tools")
+        }
         (old / "SKILL.md").write_text("  ")
         invalid = subprocess.run(
             [sys.executable, "-B", EVAL / "plan.py", old, SKILL, "2712"],
@@ -55,15 +59,43 @@ def check_plan():
     conditions["candidate-full"] = conditions["candidate"] + "".join(
         "\n\n" + ref.read_text(encoding="utf-8") for ref in refs
     )
+    extra = json.loads((EVAL / "advanced.json").read_text(encoding="utf-8"))
+    baseline.update(
+        {name: [{"role": "user", "content": text}] for name, text in extra.items()}
+    )
+    for suite, names in [
+        (
+            "core",
+            {
+                "press-changed",
+                "tickets-anchor",
+                "tickets-changed",
+                "open",
+                "literal",
+                "stencil-changed",
+                "journal",
+                "museum",
+                "depot",
+            },
+        ),
+        ("tools", {"relay", "bus"}),
+    ]:
+        group = list(map(json.loads, suites[suite].splitlines()))
+        assert len(group) == len(names) * 4
+        assert {(r["id"], r["arm"]) for r in group} == set(
+            itertools.product(names, ("baseline", "hint", "original", "candidate"))
+        )
+        rows.extend(group)
     for row in rows:
         arm = row["arm"]
-        if arm == "baseline":
-            continue
         if arm.endswith("-full"):
             assert row["id"] not in tasks or row["id"] == "open"
-        system, *messages = row["messages"]
-        assert messages == baseline[row["id"]]
-        assert system == {"role": "system", "content": conditions[arm]}
+        prefix = (
+            []
+            if arm == "baseline"
+            else [{"role": "system", "content": conditions[arm]}]
+        )
+        assert row["messages"] == prefix + baseline[row["id"]]
 
 
 def check_answers():
