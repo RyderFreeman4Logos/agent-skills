@@ -3,11 +3,11 @@ NOTICE
 This repository is licensed under the Apache License, Version 2.0.
 See LICENSE.
 
-wd/
+skills/wd-csa/
   Copyright (c) 2026 obj
-  Licensed under the Apache License, Version 2.0. See wd/LICENSE.
+  Licensed under the Apache License, Version 2.0. See skills/wd-csa/LICENSE.
 
-dumbpipe/
+skills/dumbpipe/
   Operational guidance in this directory is original documentation and
   is covered by the Apache License 2.0 at the repository root.
   The dumbpipe program itself is a separate upstream project:

@@ -1,7 +1,7 @@
 ---
-name: wd
+name: wd-csa
 license: Apache-2.0
-description: "Use for every non-CSA long task. Dynamic TTL check-ins."
+description: "Use for long tasks on legacy installations that read provider TTLs from CSA configuration."
 metadata:
   version: 1.0.0
   author: obj
@@ -17,7 +17,7 @@ metadata:
       - "never poll between check-ins"
 ---
 
-# WD
+# WD (CSA configuration)
 
 ## Metadata compatibility
 

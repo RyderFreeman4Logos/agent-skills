@@ -10,8 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
-SKILL = REPO / "logic-fallacy-auditor-skill"
+SKILL = Path(__file__).resolve().parents[1]
 BASE_REPORT = json.loads((SKILL / "examples/report_zh.json").read_text(encoding="utf-8"))
 ORIGINAL_INPUT = SKILL / "examples/input_zh.txt"
 

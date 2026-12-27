@@ -26,6 +26,6 @@ grep -q '人身攻击' "$TMP/report.md"
 grep -q '诉诸自然' "$TMP/report.md"
 grep -q '\*\*Conditional diagnosis:\*\* dialogue_defect; straw_man' "$TMP/nonfindings.md"
 
-python3 "$ROOT/../tests/phase3_regression_test.py"
+python3 "$ROOT/tests/phase3_regression_test.py"
 
 echo "smoke test OK"
