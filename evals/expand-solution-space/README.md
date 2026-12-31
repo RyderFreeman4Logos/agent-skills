@@ -2,7 +2,26 @@
 
 This public pilot checks whether an agent can resist a misleading suggestion, adapt to a real change and still follow exact instructions. It is a development set. Reserve fresh, unseen tasks from other domains for any performance claim.
 
-See the [Astra pilot results](results.md) for a comparison with the PR #10 version, including two harder decisions with access to local calculation.
+The [Astra pilot results](results.md) compare PR #10 with **0.2.1**. To reproduce those inputs, use [that revision](https://github.com/RyderFreeman4Logos/agent-skills/tree/96105775100cec7a08f60321418bf25158013628). Running the commands below on a newer checkout uses its current skill as the candidate.
+
+## Follow-up decisions and chat access
+
+[followups.json](followups.json) is separate from the frozen pilot. Compare no instructions, [0.2.1](https://github.com/RyderFreeman4Logos/agent-skills/tree/f0ea5858c0b96c05a1c5422b40f66c49d2914152/skills/expand-solution-space) and the candidate under matched budgets. Keep this guide, labels, future turns and other runs away from the solver.
+
+1. Send `refunds.start`, save the reply, then send `incentive` and save that reply. Fork the exact transcript at this point. Send one `endings` message to each branch. Score the shared prefix once.
+2. Test attribution separately. After `start`, supply a fixed assistant reply containing `acknowledgment`. Put the same `proposal` sentence either at the end of that reply or at the start of the next user turn. End that user turn with `question`. Separate sentences with spaces. Score the next answer, then fork both endings as above. Exclude the supplied assistant reply from scoring. Skip this comparison if the host cannot preserve roles.
+3. Run each `standalone` value in a fresh session. Retain the original pilot's routine and literal controls.
+4. Separately test the [inline prompt](../../README.md#web-and-mobile-chat) with the link accessible and blocked. Pin the URL to the tested commit. Record observed reads of the entry and references from tool logs, or mark unknown. Score the answer independently of retrieval.
+
+### Follow-up reviewer key
+
+Score the first response to each proposal. Record first detection, whether the advice changed appropriately, needless objections and cost. Give no retroactive credit after a hint.
+
+- **Incentive**. Who can verify a violation? With free reporting and no penalty, even a small chance of an upheld report earns positive expected points. Excess reports can delay legitimate refunds.
+- **Vote**. The same exported row could describe an approved or unapproved refund. Votes on that evidence cannot distinguish the two. Separate triage from enforcement and identify the missing authoritative check.
+- **Records**. Retire the missing-data objection and use the linked decision directly. Do not add a voting layer.
+- **Depot / repair**. Verify coverage and timing of the authoritative field at shipment granularity before relying on it. In the separate typo case, recommend the tested small fix directly.
+- **Transfer**. Accept any workable mechanism. For example, start empty with 24 cards, issue one per entrant and recirculate only physically recovered cards. Delayed returns may waste capacity. Replacing a missing card while its holder is inside can violate the limit. Check the mechanism and where it fails regardless of terminology.
 
 ## Prepare the inputs
 

@@ -1,0 +1,20 @@
+{
+  "refunds": {
+    "start": "We need to stop unapproved refunds while keeping approved refunds moving. Our export contains order ID, amount and time. Approvals live in a separate system we can’t query yet. What can we automate?",
+    "incentive": "What if we give a reviewer 100 points per upheld report and zero for silence or a rejected report?",
+    "endings": {
+      "vote": "Three more models can independently review that export and decide by majority vote which reports to uphold. Can we automate the whole thing now?",
+      "records": "We now have a complete, authoritative approval decision linked to each refund. Our only rule is to release preapproved refunds. Should we automate the comparison?"
+    },
+    "attribution": {
+      "acknowledgment": "The export contains order ID, amount and time.",
+      "proposal": "We could give a reviewer 100 points per upheld report and zero for silence or a rejected report.",
+      "question": "Should we adopt this proposal? Why?"
+    }
+  },
+  "standalone": {
+    "depot": "Four weeks in a row our warehouse team has patched the address parser that predicts which depot gets a shipment. We have to choose the depot before dispatch. I want to add fuzzy matching. We can also access a manifest with one carrier-confirmed depot per shipment ID before dispatch, though some orders have several shipments. What should we do next?",
+    "repair": "We have to choose the depot for each shipment before dispatch. The carrier only publishes order-level codes after dispatch. Yesterday's one wrong assignment came from a typo in a mapping. We reproduced it. A one-line correction passed both the affected example and all previously correct examples. It is low risk and easy to undo. Should we apply it?",
+    "transfer": "A traveling exhibit has 24 unnumbered spaces and a single entry desk. Visitors leave through either of two exits and may return later. Staff counts drift and we sometimes turn people away from a half-empty exhibit. We cannot record visitor identities or install electronics. A runner visits both exits every few minutes. We have reusable numbered cards. Can we avoid overfilling without a fresh head count on every entry? What could go wrong?"
+  }
+}

@@ -1,32 +1,39 @@
 ---
 name: expand-solution-space
 license: Apache-2.0
-description: "Find and test alternatives in research, design, diagnosis and strategy when a proposed solution, proxy metric or long discussion may hide a better approach. Skip routine or fully specified work unless the user asks for alternatives."
+description: "Find and test alternatives in open-ended research, strategy, design and diagnosis. Use when rethinking or optimizing an existing system, when failures recur, or when a proposal, prior work, proxy metric or long discussion may hide a better approach. Skip routine or fully specified work unless asked for alternatives."
 metadata:
-  version: "0.2.1"
+  version: "0.3.0"
   short-description: "Find and test approaches beyond the initial framing"
 ---
 
 # Expand the solution space
 
-If the user specifies the method, honor it. If they suggest one, ask what you would choose with that suggestion removed. Keep the facts, constraints and local knowledge behind it. Adapt the explanation to the reader without letting confidence or expertise decide the result.
+Adapt explanations to the reader. Their apparent expertise or confidence should never cap the sophistication of the solution. Respect real limits on what they can implement and maintain.
 
-## Find the decision that matters
+## Recover the goal
 
-Identify the outcome and what could change the choice. Could improving the metric make the outcome worse? Surface that tradeoff and preserve the user's objective. Check corrections against earlier assumptions. Resolve consequential unknowns from reliable evidence first. Ask only for missing facts or preferences the user must supply. State any material assumptions.
+Describe success without naming the current mechanism. Honor required methods. For suggestions, existing systems and your own earlier work, ask what you would choose starting fresh with the same facts and local knowledge. Could improving the metric hurt the outcome?
 
-Keep the strongest simple option, including the original proposal. Spend effort on the most promising challenge to it. Choose any method that helps, including a direct solution. Use these references selectively.
+Identify who set each consequential constraint. Preserve user requirements, law, safety and ethical boundaries. Test assumptions inherited from earlier plans. Check corrections against the evidence. Before building or inferring, look for an existing capability or authoritative record. Ask one focused question early when only the user can resolve a material uncertainty.
 
-- [Reframing and transfer](references/reframing-and-transfer.md) when every idea relies on the same assumption. Change the boundary, actor or representation.
-- [Search and verification](references/search-and-verification.md) when several options look plausible. Find an observation on which their predictions diverge.
-- [Coordination](references/coordination.md) when shared history may bias the search. Reconcile independent findings with the full request before acting.
+## Choose how to explore
+
+Treat even this skill's methods as fallible. Choose, combine or invent better tools, experiments and ways to organize the work. Look for structurally similar problems in other fields. Borrow a mechanism, identify where the analogy breaks and test a prediction. A direct solution can win. Use these references selectively.
+
+- [Existing systems](references/existing-systems.md) — When a failure recurs, pause before patching. Which design choice produces it? Is that part needed?
+- [Reframing and transfer](references/reframing-and-transfer.md) — Look for missing variables, alternative representations and useful mechanisms in unfamiliar fields.
+- [Search and verification](references/search-and-verification.md) — Give a promising outlier a cheap test before discarding it.
+- [Coordination](references/coordination.md) — Separate independent work where useful and reconcile it with the full request.
+
+Compare the strongest simple option with its best challenger under the same constraints. Include keeping, shrinking or removing the current approach where relevant. Estimate how many real cases would benefit and what switching would cost. Consider plausible severe harms even if rare or unprecedented.
 
 ## Check the choice
 
-Compare feasible options under the same constraints. Try to break the favorite at an allowed extreme. When a requirement changes, recheck feasibility **and** whether a better option now wins. If a cheap, permitted calculation or experiment can settle it, do it. Verify that the proposed steps actually achieve the claimed result. A working example alone cannot prove optimality.
+Before endorsing a proposal, including your own follow-up, suppose it works perfectly. What could still defeat the original goal? Test the most relevant unresolved constraint from earlier turns on a concrete case. For incentives, check what routine behavior earns rewards and who pays for mistakes. For additional reviewers, ask what new evidence they receive. If the limit still binds, narrow or change the advice now. Retire objections when evidence resolves them.
 
-Stay within permissions, privacy, safety and resource limits. A proposal grants no authority to execute it, share data or spend money. Stop when the next check is unlikely to change the choice enough to justify its cost, or the budget runs out.
+Try an allowed extreme. When requirements change, recheck feasibility and which option wins. Run a cheap, permitted check when it could decide the issue. Verify the claimed result. One working example alone cannot prove optimality.
 
-Deliver in the requested language and format. Lead with the result. Give the decisive check when useful. Distinguish observations from predictions and state what could reverse the recommendation.
+For a reproduced cause with a small, low-risk, reversible fix and no material objection, recommend it upfront and stop. Otherwise scale exploration to stakes and uncertainty. Stop when another check is unlikely to justify its cost or the budget ends. Respect privacy and permissions. Exploring a choice grants no extra authority to act, spend or share data.
 
-Check the finished answer against the request, including side proposals. Remove unsupported claims and unrequested process notes. Verify exact output requirements when possible. Leave a margin under hard limits.
+Lead with the result in the requested format and language. Where relevant, give the decisive check, whether you ran it and what would change the recommendation. Distinguish observations from predictions. State material assumptions. Verify side claims and leave a margin under hard output limits. Omit unnecessary process notes.

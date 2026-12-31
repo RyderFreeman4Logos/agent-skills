@@ -3,6 +3,7 @@
 import hashlib
 import itertools
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +12,35 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 EVAL = ROOT / "evals/expand-solution-space"
 SKILL = ROOT / "skills/expand-solution-space"
+
+
+def check_chat_entry():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## Web and mobile chat\n", 1)[1]
+    prompt, fence, _ = section.split("```text\n", 1)[1].partition("\n```")
+    assert fence
+    url = "https://raw.githubusercontent.com/RyderFreeman4Logos/agent-skills/main/"
+    entry = SKILL / "SKILL.md"
+    assert url + entry.relative_to(ROOT).as_posix() in prompt.splitlines()
+    links = re.findall(r"\]\((references/[^)]+\.md)\)", entry.read_text(encoding="utf-8"))
+    assert "references/existing-systems.md" in links
+    for link in links:
+        path = (SKILL / link).resolve()
+        assert path.is_relative_to(SKILL.resolve()) and path.is_file(), link
+
+
+def check_followups():
+    cases = json.loads((EVAL / "followups.json").read_text(encoding="utf-8"))
+    refunds = cases["refunds"]
+    assert set(refunds["endings"]) == {"vote", "records"}
+    assert set(refunds["attribution"]) == {"acknowledgment", "proposal", "question"}
+    assert {"depot", "repair", "transfer"} <= cases["standalone"].keys()
+    messages = [
+        refunds["start"], refunds["incentive"], *refunds["endings"].values(),
+        *refunds["attribution"].values(), *cases["standalone"].values(),
+    ]
+    assert all(isinstance(m, str) and m.strip() for m in messages)
+    assert len(set(messages)) == len(messages)
 
 
 def run(script, *args):
@@ -122,5 +152,7 @@ def check_answers():
 
 
 if __name__ == "__main__":
+    check_chat_entry()
+    check_followups()
     check_plan()
     check_answers()
